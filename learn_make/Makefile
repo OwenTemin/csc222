@@ -1,23 +1,20 @@
-hey: one two
-	# Outputs "hey", since this is the target name
-	echo $@
+obj_files = foo.result bar.o lose.o
+src_files = foo.raw bar.c lose.c
 
-	# Outputs all prerequisites newer than the target
-	echo $?
+all: $(obj_files)
+# Note: PHONY is important here. Without it, implicit rules will try to build the executable "all", since the prereqs are ".o" files.
+.PHONY: all 
 
-	# Outputs all prerequisites
-	echo $^
+# Ex 1: .o files depend on .c files. Though we don't actually make the .o file.
+$(filter %.o,$(obj_files)): %.o: %.c
+	echo "target: $@ prereq: $<"
 
-	# Outputs the first prerequisite
-	echo $<
+# Ex 2: .result files depend on .raw files. Though we don't actually make the .result file.
+$(filter %.result,$(obj_files)): %.result: %.raw
+	echo "target: $@ prereq: $<" 
 
-	touch hey
-
-one:
-	touch one
-
-two:
-	touch two
+%.c %.raw:
+	touch $@
 
 clean:
-	rm -f hey one two
+	rm -f $(src_files)
